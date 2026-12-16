@@ -2,13 +2,34 @@
   "name": "qr-platba-generator",
   "version": "1.0.2",
   "description": "QR code string generator for Czech payment system (QR Platba)",
-  "repository": "https://github.com/vilemj-Viclick/QR-Platba-Generator",
-  "main": "dist/index.js",
-  "module": "dist/index.mjs",
-  "types": "dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vilemj-Viclick/QR-Platba-Generator.git",
+    "directory": "packages/qr-platba-generator"
+  },
+  "homepage": "https://github.com/vilemj-Viclick/QR-Platba-Generator/tree/master/packages/qr-platba-generator#readme",
+  "bugs": {
+    "url": "https://github.com/vilemj-Viclick/QR-Platba-Generator/issues"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "vite build && tsc --emitDeclarationOnly",
     "test": "vitest run",

@@ -1,0 +1,67 @@
+name: Publish qr-platba-generator
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'packages/qr-platba-generator/**'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-qr-platba-generator
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) + provenance
+
+    defaults:
+      run:
+        working-directory: packages/qr-platba-generator
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+          cache-dependency-path: packages/qr-platba-generator/package-lock.json
+
+      - name: Check whether this version is already published
+        id: check
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          # `npm view` prints nothing for an unknown version and fails with E404
+          # when the package has never been published; both mean "publish".
+          PUBLISHED=$(npm view "$NAME@$VERSION" version 2>/dev/null || true)
+          if [ "$PUBLISHED" = "$VERSION" ]; then
+            echo "$NAME@$VERSION is already on npm, skipping."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$NAME@$VERSION is not on npm yet, will publish."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.check.outputs.should_publish == 'true'
+        run: npm ci
+
+      - name: Run tests
+        if: steps.check.outputs.should_publish == 'true'
+        run: npm test
+
+      - name: Publish to npm
+        if: steps.check.outputs.should_publish == 'true'
+        # prepublishOnly runs the build; access and provenance come from publishConfig
+        run: npm publish
