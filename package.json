@@ -1,6 +1,6 @@
 {
   "name": "qrgenerator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "QR code generator for Czech payment system",
   "main": "dist/server/server.js",
   "scripts": {
