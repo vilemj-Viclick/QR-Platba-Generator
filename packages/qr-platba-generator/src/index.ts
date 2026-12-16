@@ -26,9 +26,9 @@ export function generateQRString(data: QRPlatbaRequest): string {
   qrString += `CC:${data.cc}*`;
 
   // Optional fields
-  if (data.vs) qrString += `VS:${data.vs}*`;
-  if (data.ss) qrString += `SS:${data.ss}*`;
-  if (data.ks) qrString += `KS:${data.ks}*`;
+  if (data.vs) qrString += `X-VS:${data.vs}*`;
+  if (data.ss) qrString += `X-SS:${data.ss}*`;
+  if (data.ks) qrString += `X-KS:${data.ks}*`;
   if (data.dt) qrString += `DT:${data.dt}*`;
   if (data.msg) qrString += `MSG:${data.msg}*`;
   if (data.rec) qrString += `RN:${data.rec}*`;
